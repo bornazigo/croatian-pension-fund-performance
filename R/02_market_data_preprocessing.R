@@ -29,3 +29,69 @@ dim(rf)
 names(crobextr)
 names(crobistr)
 names(rf)
+
+#odabir relevantnih varijabli prema uputama
+
+crobextr = crobextr[, c(4,8)]
+crobistr = crobistr[, c(4,8)]
+rf = rf[, c(1,4)]
+
+#preimenovanje stupaca zbog lakšeg pristupa podatcima
+
+names(crobextr) = c("Date", "Value")
+names(crobistr) = c("Date", "Value")
+names(rf) = c("Date", "Rf")
+
+#provjera odabranih varijabli
+
+head(crobextr)
+head(crobistr)
+head(rf)
+
+dim(crobextr)
+dim(crobistr)
+dim(rf)
+
+#provjera tipova podataka
+
+class(crobextr$Date)
+class(crobextr$Value)
+
+class(crobistr$Date)
+class(crobistr$Value)
+
+class(rf$Date)
+class(rf$Rf)
+
+#provjera nedostajućih vrijednosti
+
+sum(is.na(crobextr$Date))
+sum(is.na(crobextr$Value))
+
+sum(is.na(crobistr$Date))
+sum(is.na(crobistr$Value))
+
+sum(is.na(rf$Date))
+sum(is.na(rf$Rf))
+
+#provjera ponavljanja datuma
+sum(table(crobextr$Date) > 1)
+sum(table(crobistr$Date) > 1)
+sum(table(rf$Date) > 1)
+
+#provjera vremenskog raspona podataka
+
+min(crobextr$Date)
+max(crobextr$Date)
+
+min(crobistr$Date)
+max(crobistr$Date)
+
+min(rf$Date)
+max(rf$Date)
+
+#osnovni pregled numeričkih vrijednosti
+
+summary(crobextr$Value)
+summary(crobistr$Value)
+summary(rf$Rf)
