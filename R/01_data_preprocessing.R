@@ -68,3 +68,26 @@ sum(is.na(erste_B$VOJ))
 
 sum(is.na(erste_C$Date))
 sum(is.na(erste_C$VOJ))
+
+#provjera ponavljanja datuma, svaki datum trebao bi se pojaviti samo jednom unutar podataka pojedinog fonda
+
+sum(table(erste_A$Date) > 1)
+sum(table(erste_B$Date) > 1)
+sum(table(erste_C$Date) > 1)
+
+#provjera vremenskog raspona podataka, određujem prvi i posljednji datum za svaki fond
+
+min(erste_A$Date)
+max(erste_A$Date)
+
+min(erste_B$Date)
+max(erste_B$Date)
+
+min(erste_C$Date)
+max(erste_C$Date)
+
+#osnovni pregled vrijednosti
+
+summary(erste_A$VOJ)
+summary(erste_B$VOJ)
+summary(erste_C$VOJ)
