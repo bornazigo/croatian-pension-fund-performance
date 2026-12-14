@@ -95,3 +95,28 @@ max(rf$Date)
 summary(crobextr$Value)
 summary(crobistr$Value)
 summary(rf$Rf)
+
+#provjera kronološkog slijeda podataka
+
+n_m = nrow(crobextr)
+n_b = nrow(crobistr)
+n_rf = nrow(rf)
+
+sum(crobextr$Date[1:(n_m-1)] < crobextr$Date[2:n_m])
+sum(crobistr$Date[1:(n_b-1)] < crobistr$Date[2:n_b])
+
+sum(rf$Date[1:(n_rf-1)] > rf$Date[2:n_rf])
+
+#promjena redoslijeda od najstarijeg prema najnovijem datumu
+
+crobextr = crobextr[n_m:1, ]
+crobistr = crobistr[n_b:1, ]
+
+#provjera novog redoslijeda opažanja
+
+head(crobextr)
+head(crobistr)
+head(rf)
+
+sum(crobextr$Date[1:(n_m-1)] > crobextr$Date[2:n_m])
+sum(crobistr$Date[1:(n_b-1)] > crobistr$Date[2:n_b])
