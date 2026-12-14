@@ -245,3 +245,60 @@ sum(is.na(crobistr_full$Rb))
 
 summary(crobextr_full$Rm)
 summary(crobistr_full$Rb)
+
+#dostupni podataci za svaki mjesec unutar vremenskog raspona bezrizične stope
+
+expected_months = seq(min(rf$Date),
+                      max(rf$Date), by = "month")
+
+length(expected_months)
+sum(expected_months %in% rf$Date)
+
+#generiranje svih kalendarskih dana unutar razdoblja dostupnosti bezrizične stope
+
+calendar_rf = seq(min(rf$Date),
+                  as.Date("2026-09-30"), by = "day")
+
+length(calendar_rf)
+min(calendar_rf)
+max(calendar_rf)
+
+#pretvaranje kalendara u tablicu podataka
+
+calendar_rf = data.frame(Date = calendar_rf)
+
+#spajanje dnevnog kalendara s podatcima o bezrizičnoj stopi
+
+rf_full = merge(calendar_rf, rf,
+                by = "Date", all.x = TRUE)
+
+#provjera broja nedostajućih vrijednosti
+
+sum(is.na(rf_full$Rf))
+
+#provjera kronološkog redoslijeda
+
+table(diff(rf_full$Date))
+
+#dodjela dnevne bezrizične stope svim danima mjeseca
+
+for (i in 2:nrow(rf_full)) {
+  if (is.na(rf_full$Rf[i])) {
+    rf_full$Rf[i] = rf_full$Rf[i-1]
+  }
+}
+
+#provjera obrađenih podataka
+
+head(rf_full)
+dim(rf_full)
+
+sum(is.na(rf_full$Rf))
+sum(table(rf_full$Date) > 1)
+
+min(rf_full$Date)
+max(rf_full$Date)
+
+table(diff(rf_full$Date))
+
+summary(rf_full$Rf)
