@@ -217,3 +217,31 @@ table(diff(crobistr_full$Date))
 
 head(crobextr_full)
 head(crobistr_full)
+
+#izračun dnevnih povrata dioničkog i obvezničkog tržišta
+
+n_m_full = nrow(crobextr_full)
+n_b_full = nrow(crobistr_full)
+
+crobextr_full$Rm = c(NA,
+                     diff(crobextr_full$Value) /
+                       crobextr_full$Value[1:(n_m_full-1)])
+
+crobistr_full$Rb = c(NA,
+                     diff(crobistr_full$Value) /
+                       crobistr_full$Value[1:(n_b_full-1)])
+
+#pregled izračunatih dnevnih povrata
+
+head(crobextr_full)
+head(crobistr_full)
+
+#provjera broja nedostajućih povrata
+
+sum(is.na(crobextr_full$Rm))
+sum(is.na(crobistr_full$Rb))
+
+#osnovni statistički pregled tržišnih povrata
+
+summary(crobextr_full$Rm)
+summary(crobistr_full$Rb)
