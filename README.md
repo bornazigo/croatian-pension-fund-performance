@@ -41,6 +41,3 @@ The statistical analysis follows the methods and programming techniques covered 
 | `data/` | Original datasets (excluded from version control) |
 | `R/` | Data preprocessing and statistical analysis scripts |
 | `report/` | Final analytical report |
-- [ ] Final report
-
-This project is currently under development.
