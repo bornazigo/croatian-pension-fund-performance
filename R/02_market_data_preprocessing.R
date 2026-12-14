@@ -220,7 +220,7 @@ table(diff(crobextr_full$Date))
 table(diff(crobistr_full$Date))
 table(diff(rf_full$Date))
 
-#provjera očuvanosti izvornih vrijednosti.
+#provjera očuvanosti izvornih vrijednosti
 
 sum(crobextr_full$Value[
   crobextr_full$Date %in% crobextr$Date
@@ -234,11 +234,7 @@ sum(rf_full$Rf[
   rf_full$Date %in% rf$Date
 ] != rf$Rf)
 
-#završni pregled obrađenih podataka.
-
-head(crobextr_full)
-head(crobistr_full)
-head(rf_full)
+#završni pregled obrađenih podataka
 
 summary(crobextr_full$Rm)
 summary(crobistr_full$Rb)
