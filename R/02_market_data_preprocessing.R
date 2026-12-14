@@ -164,7 +164,7 @@ expected_months = seq(min(rf$Date),
 length(expected_months)
 sum(expected_months %in% rf$Date)
 
-#generiranje dnevnog kalendara i poosljednja dostupna stopa vrijedi tijekom cijelog rujna 2026
+#generiranje dnevnog kalendara do kraja posljednjeg dostupnog mjeseca
 
 calendar_rf = data.frame(
   Date = seq(min(rf$Date),
@@ -179,7 +179,7 @@ rf_full = merge(calendar_rf, rf,
 sum(is.na(rf_full$Rf))
 table(diff(rf_full$Date))
 
-#postvljanje dnevne bezrizične stope za svaki kalendarski dan pripadajućeg mjeseca
+#postavljenje dnevne bezrizične stope svim danima pripadajućeg mjeseca
 
 for (i in 2:nrow(rf_full)) {
   if (is.na(rf_full$Rf[i])) {
@@ -234,7 +234,7 @@ sum(rf_full$Rf[
   rf_full$Date %in% rf$Date
 ] != rf$Rf)
 
-#završni pregled obrađenih podataka
+#završni pregled obrađenih podataka.
 
 head(crobextr_full)
 head(crobistr_full)
