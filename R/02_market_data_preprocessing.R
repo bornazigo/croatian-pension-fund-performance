@@ -120,3 +120,100 @@ head(rf)
 
 sum(crobextr$Date[1:(n_m-1)] > crobextr$Date[2:n_m])
 sum(crobistr$Date[1:(n_b-1)] > crobistr$Date[2:n_b])
+
+#pretvaranje tekstualnih zapisa datuma u datumski tip podataka za računanja vremenskih razmaka između opažanja
+
+crobextr$Date = as.Date(crobextr$Date)
+crobistr$Date = as.Date(crobistr$Date)
+rf$Date = as.Date(rf$Date)
+
+#provjera tipova podataka nakon pretvorbe
+
+class(crobextr$Date)
+class(crobistr$Date)
+class(rf$Date)
+
+#vremenski razmaci između uzastopnih opažanja
+
+table(diff(crobextr$Date))
+table(diff(crobistr$Date))
+
+#generiranje svih kalendarskih dana unutar vremenskog raspona pojedinog tržišnog indeksa
+
+calendar_m = seq(min(crobextr$Date),
+                 max(crobextr$Date), by = "day")
+
+calendar_b = seq(min(crobistr$Date),
+                 max(crobistr$Date), by = "day")
+
+#provjera broja kalendarskih dana
+
+length(calendar_m)
+length(calendar_b)
+
+#određivanje broja nedostajućih kalendarskih dana
+
+length(calendar_m) - nrow(crobextr)
+length(calendar_b) - nrow(crobistr)
+
+#pretvaranje kalendara u tablice podataka
+calendar_m = data.frame(Date = calendar_m)
+calendar_b = data.frame(Date = calendar_b)
+
+#spajanje potpunog kalendara s tržišnim podatcima
+
+crobextr_full = merge(calendar_m, crobextr,
+                      by = "Date", all.x = TRUE)
+
+crobistr_full = merge(calendar_b, crobistr,
+                      by = "Date", all.x = TRUE)
+
+#provjera rezultata spajanja
+
+head(crobextr_full)
+head(crobistr_full)
+
+dim(crobextr_full)
+dim(crobistr_full)
+
+sum(is.na(crobextr_full$Value))
+sum(is.na(crobistr_full$Value))
+
+#provjera kronološkog redoslijeda nakon spajanja
+
+table(diff(crobextr_full$Date))
+table(diff(crobistr_full$Date))
+
+#popunjavanje nedostajućih vrijednosti posljednjom poznatom vrijednošću tržišnog indeksa (prema uputama)
+
+for (i in 2:nrow(crobextr_full)) {
+  if (is.na(crobextr_full$Value[i])) {
+    crobextr_full$Value[i] = crobextr_full$Value[i-1]
+  }
+}
+
+for (i in 2:nrow(crobistr_full)) {
+  if (is.na(crobistr_full$Value[i])) {
+    crobistr_full$Value[i] = crobistr_full$Value[i-1]
+  }
+}
+
+#provjera nedostajućih vrijednosti nakon popunjavanja
+
+sum(is.na(crobextr_full$Value))
+sum(is.na(crobistr_full$Value))
+
+#provjera dimenzija obrađenih podataka
+
+dim(crobextr_full)
+dim(crobistr_full)
+
+#provjera vremenskih razmaka između opažanja
+
+table(diff(crobextr_full$Date))
+table(diff(crobistr_full$Date))
+
+#pregled obrađenih podataka
+
+head(crobextr_full)
+head(crobistr_full)
