@@ -136,8 +136,30 @@ common_dates = erste_A$Date[
     erste_A$Date %in% erste_C$Date
 ]
 
-#broj zajedničkih datuma i njihov vremenski raspon
+#broj zajedničkih datuma i njihov raspon
 
 length(common_dates)
 min(common_dates)
 max(common_dates)
+
+#pretvaranje tekstualnih zapisa u datume s funkcijom
+
+erste_A$Date = as.Date(erste_A$Date)
+erste_B$Date = as.Date(erste_B$Date)
+erste_C$Date = as.Date(erste_C$Date)
+
+#određivanje vremenskih razmaka između
+
+table(diff(erste_A$Date))
+table(diff(erste_B$Date))
+table(diff(erste_C$Date))
+
+#određivanje datuma kojima prethodi višednevni vremenski razmak (vjerojatno vikendi)
+
+gap_A = diff(erste_A$Date)
+
+missing_dates_A = erste_A$Date[2:n_A][gap_A > 1]
+
+head(missing_dates_A, 20)
+min(missing_dates_A)
+max(missing_dates_A)
