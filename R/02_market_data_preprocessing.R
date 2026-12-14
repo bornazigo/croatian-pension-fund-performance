@@ -1,66 +1,41 @@
-#Analiza uspješnosti mirovinskih fondova u RH
-#priprema podataka o tržišnim indeksima i bezrizičnoj stopi
+# Analiza uspješnosti mirovinskih fondova u RH
+# Priprema tržišnih podataka i bezrizične stope
 
-#učitavanje podataka o dioničkom i obvezničkom tržištu
+
+#učitavanje podataka 
 crobextr = read.table("data/CROBEXtr.csv",
                       header = TRUE, sep = ";", dec = ",")
 
 crobistr = read.table("data/CROBIStr.csv",
                       header = TRUE, sep = ";", dec = ",")
 
-#učitavanje podataka o bezrizičnoj stopi
 rf = read.table("data/rf_trezorski_zapisi_3m_2015_2026-09.csv",
                 header = TRUE, sep = ";", dec = ",")
 
-#pregled prvih nekoliko opažanja
 
-head(crobextr)
-head(crobistr)
-head(rf)
-
-#provjera broja opažanja i varijabli
-
-dim(crobextr)
-dim(crobistr)
-dim(rf)
-
-#pregled naziva varijabli
-
-names(crobextr)
-names(crobistr)
-names(rf)
-
-#odabir relevantnih varijabli prema uputama
+#odabir relevantnih varijabli 
+#odabir datuma, zaključnih vrijednosti tržišnih indeksa i dnevne bezrizične stope prema uputama
 
 crobextr = crobextr[, c(4,8)]
 crobistr = crobistr[, c(4,8)]
 rf = rf[, c(1,4)]
 
-#preimenovanje stupaca zbog lakšeg pristupa podatcima
-
 names(crobextr) = c("Date", "Value")
 names(crobistr) = c("Date", "Value")
 names(rf) = c("Date", "Rf")
 
-#provjera odabranih varijabli
+#pretvaranje tekstualnih zapisa u datumski tip podataka pomoću funkcije
 
-head(crobextr)
-head(crobistr)
-head(rf)
+crobextr$Date = as.Date(crobextr$Date)
+crobistr$Date = as.Date(crobistr$Date)
+rf$Date = as.Date(rf$Date)
 
-dim(crobextr)
-dim(crobistr)
-dim(rf)
 
-#provjera tipova podataka
+#provjera kvalitete podataka 
+#provjera tipova numeričkih varijabli
 
-class(crobextr$Date)
 class(crobextr$Value)
-
-class(crobistr$Date)
 class(crobistr$Value)
-
-class(rf$Date)
 class(rf$Rf)
 
 #provjera nedostajućih vrijednosti
@@ -75,11 +50,12 @@ sum(is.na(rf$Date))
 sum(is.na(rf$Rf))
 
 #provjera ponavljanja datuma
+
 sum(table(crobextr$Date) > 1)
 sum(table(crobistr$Date) > 1)
 sum(table(rf$Date) > 1)
 
-#provjera vremenskog raspona podataka
+#pregled vremenskog raspona podataka
 
 min(crobextr$Date)
 max(crobextr$Date)
@@ -90,77 +66,44 @@ max(crobistr$Date)
 min(rf$Date)
 max(rf$Date)
 
-#osnovni pregled numeričkih vrijednosti
 
-summary(crobextr$Value)
-summary(crobistr$Value)
-summary(rf$Rf)
-
-#provjera kronološkog slijeda podataka
+#kronološko uređivanje podataka
 
 n_m = nrow(crobextr)
 n_b = nrow(crobistr)
 n_rf = nrow(rf)
 
+#provjera izvornog redoslijeda opažanja
+
 sum(crobextr$Date[1:(n_m-1)] < crobextr$Date[2:n_m])
 sum(crobistr$Date[1:(n_b-1)] < crobistr$Date[2:n_b])
-
 sum(rf$Date[1:(n_rf-1)] > rf$Date[2:n_rf])
 
-#promjena redoslijeda od najstarijeg prema najnovijem datumu
+#uređivanje tržišnih podataka od najstarijeg prema najnovijem datumu
 
 crobextr = crobextr[n_m:1, ]
 crobistr = crobistr[n_b:1, ]
 
-#provjera novog redoslijeda opažanja
-
-head(crobextr)
-head(crobistr)
-head(rf)
-
-sum(crobextr$Date[1:(n_m-1)] > crobextr$Date[2:n_m])
-sum(crobistr$Date[1:(n_b-1)] > crobistr$Date[2:n_b])
-
-#pretvaranje tekstualnih zapisa datuma u datumski tip podataka za računanja vremenskih razmaka između opažanja
-
-crobextr$Date = as.Date(crobextr$Date)
-crobistr$Date = as.Date(crobistr$Date)
-rf$Date = as.Date(rf$Date)
-
-#provjera tipova podataka nakon pretvorbe
-
-class(crobextr$Date)
-class(crobistr$Date)
-class(rf$Date)
-
-#vremenski razmaci između uzastopnih opažanja
+#provjera vremenskih razmaka između opažanja
 
 table(diff(crobextr$Date))
 table(diff(crobistr$Date))
 
-#generiranje svih kalendarskih dana unutar vremenskog raspona pojedinog tržišnog indeksa
 
-calendar_m = seq(min(crobextr$Date),
-                 max(crobextr$Date), by = "day")
+#popunjavanje nedostajućih kalendarskih dana 
+#generiranje potpunih kalendara tržišnih indeksa
 
-calendar_b = seq(min(crobistr$Date),
-                 max(crobistr$Date), by = "day")
+calendar_m = data.frame(
+  Date = seq(min(crobextr$Date),
+             max(crobextr$Date), by = "day")
+)
 
-#provjera broja kalendarskih dana
+calendar_b = data.frame(
+  Date = seq(min(crobistr$Date),
+             max(crobistr$Date), by = "day")
+)
 
-length(calendar_m)
-length(calendar_b)
-
-#određivanje broja nedostajućih kalendarskih dana
-
-length(calendar_m) - nrow(crobextr)
-length(calendar_b) - nrow(crobistr)
-
-#pretvaranje kalendara u tablice podataka
-calendar_m = data.frame(Date = calendar_m)
-calendar_b = data.frame(Date = calendar_b)
-
-#spajanje potpunog kalendara s tržišnim podatcima
+#spajanje kalendara s izvornim tržišnim podatcima
 
 crobextr_full = merge(calendar_m, crobextr,
                       by = "Date", all.x = TRUE)
@@ -168,23 +111,17 @@ crobextr_full = merge(calendar_m, crobextr,
 crobistr_full = merge(calendar_b, crobistr,
                       by = "Date", all.x = TRUE)
 
-#provjera rezultata spajanja
-
-head(crobextr_full)
-head(crobistr_full)
-
-dim(crobextr_full)
-dim(crobistr_full)
+#utvrđivanje broja nedostajućih vrijednosti
 
 sum(is.na(crobextr_full$Value))
 sum(is.na(crobistr_full$Value))
 
-#provjera kronološkog redoslijeda nakon spajanja
+#provjera vremenskih razmaka nakon spajanja
 
 table(diff(crobextr_full$Date))
 table(diff(crobistr_full$Date))
 
-#popunjavanje nedostajućih vrijednosti posljednjom poznatom vrijednošću tržišnog indeksa (prema uputama)
+#zamjena nedostajućih vrijednosti posljednjom poznatom vrijednošću tržišnog indeksa prema uputama
 
 for (i in 2:nrow(crobextr_full)) {
   if (is.na(crobextr_full$Value[i])) {
@@ -198,55 +135,28 @@ for (i in 2:nrow(crobistr_full)) {
   }
 }
 
-#provjera nedostajućih vrijednosti nakon popunjavanja
 
-sum(is.na(crobextr_full$Value))
-sum(is.na(crobistr_full$Value))
-
-#provjera dimenzija obrađenih podataka
-
-dim(crobextr_full)
-dim(crobistr_full)
-
-#provjera vremenskih razmaka između opažanja
-
-table(diff(crobextr_full$Date))
-table(diff(crobistr_full$Date))
-
-#pregled obrađenih podataka
-
-head(crobextr_full)
-head(crobistr_full)
-
-#izračun dnevnih povrata dioničkog i obvezničkog tržišta
+#izračun dnevnih tržišnih povrata
+#dnevni povrat računa se kao relativna promjena vrijednosti indeksa u odnosu na prethodni dan
 
 n_m_full = nrow(crobextr_full)
 n_b_full = nrow(crobistr_full)
 
-crobextr_full$Rm = c(NA,
-                     diff(crobextr_full$Value) /
-                       crobextr_full$Value[1:(n_m_full-1)])
+crobextr_full$Rm = c(
+  NA,
+  diff(crobextr_full$Value) /
+    crobextr_full$Value[1:(n_m_full-1)]
+)
 
-crobistr_full$Rb = c(NA,
-                     diff(crobistr_full$Value) /
-                       crobistr_full$Value[1:(n_b_full-1)])
+crobistr_full$Rb = c(
+  NA,
+  diff(crobistr_full$Value) /
+    crobistr_full$Value[1:(n_b_full-1)]
+)
 
-#pregled izračunatih dnevnih povrata
 
-head(crobextr_full)
-head(crobistr_full)
-
-#provjera broja nedostajućih povrata
-
-sum(is.na(crobextr_full$Rm))
-sum(is.na(crobistr_full$Rb))
-
-#osnovni statistički pregled tržišnih povrata
-
-summary(crobextr_full$Rm)
-summary(crobistr_full$Rb)
-
-#dostupni podataci za svaki mjesec unutar vremenskog raspona bezrizične stope
+#vremensko usklađivanje bezrizične stope 
+#provjera dostupnosti bezrizične stope za svaki mjesec
 
 expected_months = seq(min(rf$Date),
                       max(rf$Date), by = "month")
@@ -254,33 +164,22 @@ expected_months = seq(min(rf$Date),
 length(expected_months)
 sum(expected_months %in% rf$Date)
 
-#generiranje svih kalendarskih dana unutar razdoblja dostupnosti bezrizične stope
+#generiranje dnevnog kalendara i poosljednja dostupna stopa vrijedi tijekom cijelog rujna 2026
 
-calendar_rf = seq(min(rf$Date),
-                  as.Date("2026-09-30"), by = "day")
-
-length(calendar_rf)
-min(calendar_rf)
-max(calendar_rf)
-
-#pretvaranje kalendara u tablicu podataka
-
-calendar_rf = data.frame(Date = calendar_rf)
-
-#spajanje dnevnog kalendara s podatcima o bezrizičnoj stopi
+calendar_rf = data.frame(
+  Date = seq(min(rf$Date),
+             as.Date("2026-09-30"), by = "day")
+)
 
 rf_full = merge(calendar_rf, rf,
                 by = "Date", all.x = TRUE)
 
-#provjera broja nedostajućih vrijednosti
+#provjera broja nedostajućih vrijednosti i kronološkog redoslijeda.
 
 sum(is.na(rf_full$Rf))
-
-#provjera kronološkog redoslijeda
-
 table(diff(rf_full$Date))
 
-#dodjela dnevne bezrizične stope svim danima mjeseca
+#postvljanje dnevne bezrizične stope za svaki kalendarski dan pripadajućeg mjeseca
 
 for (i in 2:nrow(rf_full)) {
   if (is.na(rf_full$Rf[i])) {
@@ -288,17 +187,59 @@ for (i in 2:nrow(rf_full)) {
   }
 }
 
-#provjera obrađenih podataka
 
-head(rf_full)
+#završna provjera obrađenih podataka
+
+#provjera dimenzija
+
+dim(crobextr_full)
+dim(crobistr_full)
 dim(rf_full)
 
+#provjera nedostajućih vrijednosti
+
+sum(is.na(crobextr_full$Value))
+sum(is.na(crobistr_full$Value))
 sum(is.na(rf_full$Rf))
+
+#provjera nedostajućih povrata
+#NAPOMENA - prvo opažanje svakog indeksa nema prethodnu vrijednost
+
+sum(is.na(crobextr_full$Rm))
+sum(is.na(crobistr_full$Rb))
+
+#provjera jedinstvenosti datuma
+
+sum(table(crobextr_full$Date) > 1)
+sum(table(crobistr_full$Date) > 1)
 sum(table(rf_full$Date) > 1)
 
-min(rf_full$Date)
-max(rf_full$Date)
+#provjera dnevne frekvencije opažanja
 
+table(diff(crobextr_full$Date))
+table(diff(crobistr_full$Date))
 table(diff(rf_full$Date))
 
+#provjera očuvanosti izvornih vrijednosti.
+
+sum(crobextr_full$Value[
+  crobextr_full$Date %in% crobextr$Date
+] != crobextr$Value)
+
+sum(crobistr_full$Value[
+  crobistr_full$Date %in% crobistr$Date
+] != crobistr$Value)
+
+sum(rf_full$Rf[
+  rf_full$Date %in% rf$Date
+] != rf$Rf)
+
+#završni pregled obrađenih podataka
+
+head(crobextr_full)
+head(crobistr_full)
+head(rf_full)
+
+summary(crobextr_full$Rm)
+summary(crobistr_full$Rb)
 summary(rf_full$Rf)
