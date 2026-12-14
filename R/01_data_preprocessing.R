@@ -163,3 +163,68 @@ missing_dates_A = erste_A$Date[2:n_A][gap_A > 1]
 head(missing_dates_A, 20)
 min(missing_dates_A)
 max(missing_dates_A)
+
+#generiranje kalendara za kategorije fondova
+
+calendar_A = data.frame(
+  Date = seq(min(erste_A$Date),
+             max(erste_A$Date), by = "day")
+)
+
+calendar_B = data.frame(
+  Date = seq(min(erste_B$Date),
+             max(erste_B$Date), by = "day")
+)
+
+calendar_C = data.frame(
+  Date = seq(min(erste_C$Date),
+             max(erste_C$Date), by = "day")
+)
+
+#spajanje kalendara s podacima.
+
+erste_A_full = merge(calendar_A, erste_A,
+                     by = "Date", all.x = TRUE)
+
+erste_B_full = merge(calendar_B, erste_B,
+                     by = "Date", all.x = TRUE)
+
+erste_C_full = merge(calendar_C, erste_C,
+                     by = "Date", all.x = TRUE)
+
+#određivanje broja nedostajućih vrijednosti
+sum(is.na(erste_A_full$VOJ))
+sum(is.na(erste_B_full$VOJ))
+sum(is.na(erste_C_full$VOJ))
+
+#pretpostavka: nedostajuće vrijednosti VOJ-a zamjenjuju se posljednjom poznatom vrijednošću
+
+for (i in 2:nrow(erste_A_full)) {
+  if (is.na(erste_A_full$VOJ[i])) {
+    erste_A_full$VOJ[i] = erste_A_full$VOJ[i-1]
+  }
+}
+
+for (i in 2:nrow(erste_B_full)) {
+  if (is.na(erste_B_full$VOJ[i])) {
+    erste_B_full$VOJ[i] = erste_B_full$VOJ[i-1]
+  }
+}
+
+for (i in 2:nrow(erste_C_full)) {
+  if (is.na(erste_C_full$VOJ[i])) {
+    erste_C_full$VOJ[i] = erste_C_full$VOJ[i-1]
+  }
+}
+
+#provjera popunjavanja nedostajućih vrijednosti
+
+sum(is.na(erste_A_full$VOJ))
+sum(is.na(erste_B_full$VOJ))
+sum(is.na(erste_C_full$VOJ))
+
+#provjera dnevne frekvencije
+
+table(diff(erste_A_full$Date))
+table(diff(erste_B_full$Date))
+table(diff(erste_C_full$Date))
