@@ -91,3 +91,24 @@ max(erste_C$Date)
 summary(erste_A$VOJ)
 summary(erste_B$VOJ)
 summary(erste_C$VOJ)
+
+#rovjera kronološkog redoslijeda podataka
+
+n_A = nrow(erste_A)
+n_B = nrow(erste_B)
+n_C = nrow(erste_C)
+
+sum(erste_A$Date[1:(n_A-1)] < erste_A$Date[2:n_A])
+sum(erste_B$Date[1:(n_B-1)] < erste_B$Date[2:n_B])
+sum(erste_C$Date[1:(n_C-1)] < erste_C$Date[2:n_C])
+
+#provjera vrijednosti neposredno prije i nakon uvođenja eura
+
+transition_dates = c("2022-12-29", "2022-12-30",
+                     "2022-12-31", "2023-01-01",
+                     "2023-01-02", "2023-01-03",
+                     "2023-01-04")
+
+erste_A[erste_A$Date %in% transition_dates, ]
+erste_B[erste_B$Date %in% transition_dates, ]
+erste_C[erste_C$Date %in% transition_dates, ]
