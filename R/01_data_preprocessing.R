@@ -46,3 +46,25 @@ head(erste_C)
 dim(erste_A)
 dim(erste_B)
 dim(erste_C)
+
+#provjera tipova podataka prije izračuna povrata; provjeravam jesu li vrijednosti učitane kao numeričke varijable
+
+class(erste_A$Date)
+class(erste_A$VOJ)
+
+class(erste_B$Date)
+class(erste_B$VOJ)
+
+class(erste_C$Date)
+class(erste_C$VOJ)
+
+#provjera nedostajućih vrijednosti, provjeravam nedostaju li datumi ili vrijednosti u učitanim podacima
+
+sum(is.na(erste_A$Date))
+sum(is.na(erste_A$VOJ))
+
+sum(is.na(erste_B$Date))
+sum(is.na(erste_B$VOJ))
+
+sum(is.na(erste_C$Date))
+sum(is.na(erste_C$VOJ))
